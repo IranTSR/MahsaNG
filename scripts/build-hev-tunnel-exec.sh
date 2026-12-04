@@ -72,8 +72,11 @@ LOCAL_LDFLAGS += -Wl,-z,common-page-size=16384
 include $(BUILD_EXECUTABLE)
 EOF
 
+# ndk-build resolves APP_BUILD_SCRIPT relative to the current directory (not NDK_PROJECT_PATH),
+# so run it from the temp project root like upstream's compile-hevtun.sh does.
+cd "$tmp"
 "$NDK_HOME/ndk-build" \
-    NDK_PROJECT_PATH="$tmp" \
+    NDK_PROJECT_PATH=. \
     APP_BUILD_SCRIPT=jni/exec.mk \
     "APP_ABI=$ABIS" \
     APP_PLATFORM=android-24 \
@@ -81,6 +84,7 @@ EOF
     NDK_OUT="$tmp/obj" \
     "APP_CFLAGS=-O3" \
     "APP_LDFLAGS=-Wl,--build-id=none -Wl,--hash-style=gnu"
+cd "$repo_root"
 
 mkdir -p "$out_dir"
 for abi in $ABIS; do
