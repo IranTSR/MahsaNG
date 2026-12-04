@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Ids that the published Kotlin/Java code looks up but that no shipped layout declares
+  (the corresponding views live in the part of the UI that was never published).
+  Every lookup site uses a nullable binding (findViewById(...) ?.), so these entries only
+  have to exist for R to resolve; the views simply stay absent at runtime.
+-->
+<resources>
+    <item name="feedback" type="id" />
+    <item name="home" type="id" />
+    <item name="promotion" type="id" />
+    <item name="server_profile" type="id" />
+    <item name="l_ech" type="id" />
+    <item name="et_echServerKeys" type="id" />
+    <item name="et_echForceQuery" type="id" />
+</resources>
