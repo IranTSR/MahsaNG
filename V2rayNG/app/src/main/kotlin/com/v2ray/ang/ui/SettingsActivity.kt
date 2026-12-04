@@ -8,6 +8,8 @@ import androidx.activity.viewModels
 import androidx.preference.*
 import com.v2ray.ang.AppConfig
 import com.v2ray.ang.R
+import com.v2ray.ang.extension.toast
+import com.v2ray.ang.root.RootManager
 import com.v2ray.ang.util.Utils
 import com.v2ray.ang.viewmodel.SettingsViewModel
 
@@ -42,6 +44,8 @@ class SettingsActivity : BaseActivity() {
 //        val tgGroup: Preference by lazy { findPreference(PREF_TG_GROUP) }
 
         private val mode by lazy { findPreference<ListPreference>(AppConfig.PREF_MODE) }
+        private val rootMode by lazy { findPreference<CheckBoxPreference>(AppConfig.PREF_ROOT_MODE_ENABLE) }
+        private val rootLanSharing by lazy { findPreference<CheckBoxPreference>(AppConfig.PREF_ROOT_LAN_SHARING) }
 
         override fun onCreatePreferences(bundle: Bundle?, s: String?) {
             addPreferencesFromResource(R.xml.pref_settings)
@@ -119,6 +123,15 @@ class SettingsActivity : BaseActivity() {
                 updateMode(newValue.toString())
                 true
             }
+
+            // Both features need `su`. Enabling either without root is refused with a toast,
+            // mirroring v2rayNG 2.3.x (SettingsSwitchItem -> viewModel.checkAndRequestRoot).
+            rootMode?.setOnPreferenceChangeListener { _, newValue ->
+                if (newValue == true) requestRootOrUpdate(rootMode, newValue) else true
+            }
+            rootLanSharing?.setOnPreferenceChangeListener { _, newValue ->
+                if (newValue == true) requestRootOrUpdate(rootLanSharing, newValue) else true
+            }
             mode?.dialogLayoutResource = R.layout.preference_with_help_link
             //loglevel.summary = "LogLevel"
         }
@@ -127,6 +140,19 @@ class SettingsActivity : BaseActivity() {
             super.onStart()
             val defaultSharedPreferences = PreferenceManager.getDefaultSharedPreferences(requireActivity())
             updateMode(defaultSharedPreferences.getString(AppConfig.PREF_MODE, "VPN"))
+            // The `su` probe blocks, so it runs off the main thread and the switches are enabled
+            // from the callback. Until it answers, both root options stay disabled.
+            rootMode?.isEnabled = false
+            rootLanSharing?.isEnabled = false
+            RootManager.refresh { available ->
+                if (!isAdded) return@refresh
+                rootMode?.isEnabled = available
+                rootLanSharing?.isEnabled = available
+                if (!available) {
+                    rootMode?.isChecked = false
+                    rootLanSharing?.isChecked = false
+                }
+            }
             var remoteDnsString = defaultSharedPreferences.getString(AppConfig.PREF_REMOTE_DNS, "")
             domesticDns?.summary = defaultSharedPreferences.getString(AppConfig.PREF_DOMESTIC_DNS, "")
 
@@ -152,6 +178,24 @@ class SettingsActivity : BaseActivity() {
             if (TextUtils.isEmpty(httpPort?.summary)) {
                 httpPort?.summary = AppConfig.PORT_HTTP
             }
+        }
+
+        /** Probe root for a switch the user just turned on; refuse the change when absent. */
+        private fun requestRootOrUpdate(preference: CheckBoxPreference?, wanted: Boolean): Boolean {
+            if (RootManager.cachedRoot()) return true
+            RootManager.refresh { available ->
+                if (!isAdded) return@refresh
+                if (available) {
+                    preference?.isEnabled = true
+                    rootLanSharing?.isEnabled = true
+                    if (wanted) preference?.isChecked = true
+                } else {
+                    preference?.isChecked = false
+                    preference?.isEnabled = false
+                    requireContext().toast(R.string.toast_root_required)
+                }
+            }
+            return false
         }
 
         private fun updateMode(mode: String?) {
