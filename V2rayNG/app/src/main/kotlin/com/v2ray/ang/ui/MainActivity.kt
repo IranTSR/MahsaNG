@@ -69,6 +69,9 @@ class MainActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedList
         binding.fab.setOnClickListener {
             if (mainViewModel.isRunning.value == true) {
                 Utils.stopVService(this)
+            } else if (settingsStorage?.decodeBool(AppConfig.PREF_ROOT_MODE_ENABLE) == true) {
+                // Root mode steers traffic with iptables instead of VpnService: no VPN consent.
+                startV2Ray()
             } else if (settingsStorage?.decodeString(AppConfig.PREF_MODE) ?: "VPN" == "VPN") {
                 val intent = VpnService.prepare(this)
                 if (intent == null) {

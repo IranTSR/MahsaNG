@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--  Privacy policy screen; GFW_privacy_policy_Activity fills textView_privacy_policy
+      from assets/privacy_policy.txt. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/colorBackground"
+    android:fillViewport="true">
+
+    <TextView
+        android:id="@+id/textView_privacy_policy"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:lineSpacingMultiplier="1.15"
+        android:padding="16dp"
+        android:textColor="@color/text_primary"
+        android:textIsSelectable="true" />
+</ScrollView>

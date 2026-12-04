@@ -1,0 +1,149 @@
+name: Build APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        description: "Create a GitHub Release with the built APKs"
+        type: boolean
+        required: false
+        default: false
+  pull_request:
+    branches:
+      - feature/root-mode-lan-sharing
+      - master
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Mahsa's customized xray-core, packaged as the libv2ray.aar the app expects in app/libs
+  CORE_REPO: GFW-knocker/AndroidLibXrayLite
+  APP_VERSION: "1.8.5"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Android SDK packages
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+        run: |
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "ndk;26.1.10909125"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/26.1.10909125" >> "$GITHUB_ENV"
+
+      - name: Fetch libv2ray.aar (Mahsa xray-core)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          url=$(gh api "repos/$CORE_REPO/releases/latest" \
+                  --jq '[.assets[] | select(.name=="libv2ray.aar")][0].browser_download_url')
+          test -n "$url" && test "$url" != "null"
+          curl -sSL -H "Authorization: Bearer $GH_TOKEN" -o V2rayNG/app/libs/libv2ray.aar "$url"
+          ls -la V2rayNG/app/libs/libv2ray.aar
+
+      - name: Build hev-socks5-tunnel root helper
+        run: |
+          set -euo pipefail
+          bash scripts/build-hev-tunnel-exec.sh
+
+      - name: Build APKs
+        working-directory: V2rayNG
+        run: |
+          set -euo pipefail
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          chmod 755 gradlew
+          ./gradlew --no-daemon assembleProdRelease --stacktrace
+
+      - name: Collect APKs
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          n=0
+          for apk in V2rayNG/app/build/outputs/apk/prod/release/*.apk; do
+            [ -e "$apk" ] || continue
+            base=$(basename "$apk")
+            case "$base" in
+              *_null.apk|*universal*) abi=universal ;;
+              *arm64-v8a*)   abi=arm64-v8a ;;
+              *armeabi-v7a*) abi=armeabi-v7a ;;
+              *x86_64*)      abi=x86_64 ;;
+              *x86*)         abi=x86 ;;
+              *)             abi=$(echo "$base" | sed 's/.*_\(.*\)\.apk/\1/') ;;
+            esac
+            cp "$apk" "dist/MahsaNG-root_${APP_VERSION}_${abi}.apk"
+            echo "collected $base -> MahsaNG-root_${APP_VERSION}_${abi}.apk"
+            n=$((n + 1))
+          done
+          echo "total: $n APKs"
+          ls -la dist
+          test "$n" -ge 1
+
+      - name: Verify the root helper is packaged
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import glob, sys, zipfile
+          ok = False
+          for path in glob.glob("dist/*.apk"):
+              names = set(zipfile.ZipFile(path).namelist())
+              libs = [n for n in names if n.endswith("libhevsockstun.so")]
+              core = [n for n in names if n.endswith("libv2ray.so") or n.endswith("libgojni.so")]
+              print(f"{path}: hev_exec={libs} core={core}")
+              if libs and core:
+                  ok = True
+          if not ok:
+              print("::error::libhevsockstun.so or the core library is missing from the APKs")
+              sys.exit(1)
+          PY
+
+      - name: Upload APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: MahsaNG-root-${{ env.APP_VERSION }}
+          path: dist/*.apk
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.APP_VERSION }}-root1
+          target_commitish: ${{ github.ref_name }}
+          name: MahsaNG ${{ env.APP_VERSION }} + v2rayNG root mode
+          fail_on_unmatched_files: true
+          files: dist/*.apk
+          body: |
+            MahsaNG (v2rayNG 1.8.5 line, Mahsa xray-core `libv2ray.aar`) with the two
+            root-only features ported from v2rayNG 2.3.10:
+
+            - **Enable root mode** — system-wide transparent proxying through a root-run
+              `hev-socks5-tunnel` + dedicated iptables/ip-rule set; no `VpnService`, no VPN key.
+            - **Share VPN with LAN / tethered devices** — forwards hotspot / USB-tethered
+              clients into the same tunnel (works in VPN mode too), with DNS DNAT, MSS clamping,
+              source-based policy routing and fail-closed IPv6 handling.
+
+            Both switches live in Settings → VPN settings and need `su`; they auto-disable when no
+            root is detected.
+
+            Built by this workflow from commit `${{ github.sha }}`.

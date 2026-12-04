@@ -19,6 +19,7 @@ import com.v2ray.ang.R
 import com.v2ray.ang.dto.ServerConfig
 import com.v2ray.ang.extension.toSpeedString
 import com.v2ray.ang.extension.toast
+import com.v2ray.ang.root.RootManager
 import com.v2ray.ang.ui.MainActivity
 import com.v2ray.ang.util.MessageUtil
 import com.v2ray.ang.util.MmkvManager
@@ -68,11 +69,32 @@ object V2RayServiceManager {
         } else {
             context.toast(R.string.toast_services_start)
         }
-        val intent = if (settingsStorage?.decodeString(AppConfig.PREF_MODE) ?: "VPN" == "VPN") {
-            Intent(context.applicationContext, V2RayVpnService::class.java)
-        } else {
-            Intent(context.applicationContext, V2RayProxyOnlyService::class.java)
+        // Root mode wins over the VPN / proxy-only choice: it installs its own routing and must
+        // not start VpnService (see com.v2ray.ang.root.RootProxyManager).
+        val rootMode = settingsStorage?.decodeBool(AppConfig.PREF_ROOT_MODE_ENABLE) == true
+        if (rootMode && !RootManager.cachedRoot()) {
+            // `su` probing blocks (up to 10s); startV2Ray runs on the UI thread, so refresh the
+            // answer off-thread and continue from the main-thread callback.
+            RootManager.refresh { available ->
+                if (available) {
+                    startService(Intent(context.applicationContext, V2RayRootService::class.java), context)
+                } else {
+                    context.toast(R.string.toast_root_required)
+                    MessageUtil.sendMsg2UI(context, AppConfig.MSG_STATE_START_FAILURE, "")
+                }
+            }
+            return
         }
+        val intent = when {
+            rootMode -> Intent(context.applicationContext, V2RayRootService::class.java)
+            (settingsStorage?.decodeString(AppConfig.PREF_MODE) ?: "VPN") == "VPN" ->
+                Intent(context.applicationContext, V2RayVpnService::class.java)
+            else -> Intent(context.applicationContext, V2RayProxyOnlyService::class.java)
+        }
+        startService(intent, context)
+    }
+
+    private fun startService(intent: Intent, context: Context) {
         if (Build.VERSION.SDK_INT > Build.VERSION_CODES.N_MR1) {
             context.startForegroundService(intent)
         } else {

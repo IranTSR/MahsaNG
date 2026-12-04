@@ -17,6 +17,7 @@ import com.v2ray.ang.R
 import com.v2ray.ang.dto.ERoutingMode
 import com.v2ray.ang.util.MmkvManager
 import com.v2ray.ang.util.MyContextWrapper
+import com.v2ray.ang.root.RootLanSharing
 import com.v2ray.ang.util.Utils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
@@ -213,6 +214,9 @@ class V2RayVpnService : VpnService(), ServiceControl {
             mInterface = builder.establish()!!
             isRunning = true
             runTun2socks()
+            // Optional (needs root): route hotspot / USB-tethered clients through the same core
+            // while this device keeps using the VpnService. No-op when the preference is off.
+            RootLanSharing.startClientSharing(this)
         } catch (e: Exception) {
             // non-nullable lateinit var
             e.printStackTrace()
@@ -301,6 +305,8 @@ class V2RayVpnService : VpnService(), ServiceControl {
 //        val info = loadVpnNetworkInfo(configName, emptyInfo)!! + (lastNetworkInfo ?: emptyInfo)
 //        saveVpnNetworkInfo(configName, info)
         isRunning = false;
+        // Remove client-forwarding rules/helper before the core goes away.
+        RootLanSharing.stopClientSharing(this)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             try {
                 connectivity.unregisterNetworkCallback(defaultNetworkCallback)

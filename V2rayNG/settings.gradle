@@ -10,7 +10,12 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        jcenter()
+        // jcenter() is dead (bintray shut down); it was declared here for
+        // com.tbruyelle.rxpermissions:rxpermissions:0.9.4, which is used by ScannerActivity,
+        // UserAssetActivity, ScScannerActivity and RoutingSettingsFragment and never made it to
+        // Maven Central. This is a read-only mirror of the old jcenter index, listed last so every
+        // artifact that Central/Google does carry still resolves from there first.
+        maven { url = uri("https://maven.aliyun.com/repository/jcenter") }
         maven { url = uri("https://jitpack.io") }
     }
 }

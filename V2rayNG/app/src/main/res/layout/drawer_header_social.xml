@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--  Social row rendered inside the navigation drawer (menu item actionLayout). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="16dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="8dp">
+
+    <ImageView
+        android:id="@+id/imgGithub"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:contentDescription="@string/about_github"
+        android:src="@drawable/ic_github" />
+
+    <ImageView
+        android:id="@+id/imgTelegram"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:layout_marginStart="20dp"
+        android:contentDescription="@string/title_GFW_tlg_proxy"
+        android:src="@drawable/ic_telegram_proxy" />
+
+    <ImageView
+        android:id="@+id/imgDonate"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:layout_marginStart="20dp"
+        android:contentDescription="@string/title_GFW_donate_config"
+        android:src="@drawable/ic_donate" />
+</LinearLayout>
