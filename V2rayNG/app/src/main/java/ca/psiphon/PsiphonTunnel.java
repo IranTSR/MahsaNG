@@ -193,8 +193,21 @@ public class PsiphonTunnel {
     }
 
     private PsiphonTunnel(HostService hostService) {
-        // Load the native go code embedded in libpsiphon.aar
-        hostService.loadLibrary("psiphon");
+        // Load the native go code embedded in libpsiphon.aar.
+        // Reconstruction note: this build ships no libpsiphon (the psi core
+        // bindings are closed/unpublished; see psi/Psi.java). Guard the load
+        // so a missing library does not throw UnsatisfiedLinkError here --
+        // callers such as PsiphonVpnService establish the VPN TUN before
+        // constructing the tunnel and only catch Exception around
+        // startTunneling, so an Error here would leave the TUN blackholing
+        // traffic. Psi.start() throws a checked Exception instead, letting
+        // the caller tear down cleanly.
+        try {
+            hostService.loadLibrary("psiphon");
+        } catch (UnsatisfiedLinkError e) {
+            hostService.onDiagnosticMessage(
+                    "libpsiphon not present in this build; Psiphon mode unavailable: " + e);
+        }
 
         mHostService = hostService;
         mVpnMode = new AtomicBoolean(false);

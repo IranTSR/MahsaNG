@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.preference.PreferenceManager
 import com.v2ray.ang.AngApplication
+import org.json.JSONArray
 
 /**
  * Reconstructed stubs for closed-source MahsaNG classes that are referenced
@@ -35,8 +36,39 @@ class my_preference_storage(context: Context? = null) {
         }
     }
 
+    /**
+     * Stores a string array (used for the "cfip_list" spinner entries).
+     * Persisted as a JSON array string in the same SharedPreferences —
+     * unlike a StringSet this preserves order and duplicates, which matter
+     * because the caller also saves a selected index into the list.
+     * Stored under a suffixed key so it cannot collide with put_value.
+     */
+    fun put_array(key: String, value: Array<String>) {
+        if (prefs != null) {
+            prefs.edit().putString(key + ARRAY_SUFFIX, JSONArray(value.toList()).toString()).apply()
+        } else {
+            memoryArrays[key] = value.copyOf()
+        }
+    }
+
+    /** Returns the stored array, or an empty (non-null) array if absent. */
+    fun get_array(key: String): Array<String> {
+        if (prefs == null) {
+            return memoryArrays[key]?.copyOf() ?: emptyArray()
+        }
+        val json = prefs.getString(key + ARRAY_SUFFIX, null) ?: return emptyArray()
+        return try {
+            val arr = JSONArray(json)
+            Array(arr.length()) { i -> arr.optString(i, "") }
+        } catch (e: Exception) {
+            emptyArray()
+        }
+    }
+
     companion object {
+        private const val ARRAY_SUFFIX = "__array_json"
         private val memory = mutableMapOf<String, String>()
+        private val memoryArrays = mutableMapOf<String, Array<String>>()
 
         private fun appContextOrNull(): Context? = try {
             AngApplication.application
