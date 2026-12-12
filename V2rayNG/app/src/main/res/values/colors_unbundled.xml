@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Colour tokens referenced by layouts and drawables that were never published with the
+  MahsaNG source. Values follow the palette the surrounding screens already use
+  (colourPrimary #2B2B2B, colourBg/colourText, and the night accent #12976F).
+-->
+<resources>
+    <color name="white">#FFFFFFFF</color>
+    <color name="red">#FFD32F2F</color>
+    <color name="red_color">#FFD32F2F</color>
+    <color name="green_600">#FF43A047</color>
+
+    <color name="colorBackground">#FFFFFFFF</color>
+    <color name="colorAccentTheme">#FF12976F</color>
+    <color name="colorWhiteFull">#FFFFFFFF</color>
+    <color name="colorBlackText">#FF000000</color>
+    <color name="colorBgBlack">#FF000000</color>
+
+    <color name="text_primary">#FF212121</color>
+    <color name="text_hint">#FF9E9E9E</color>
+    <color name="pref_text_primary">#FF212121</color>
+    <color name="empty_title_text">#FF424242</color>
+    <color name="empty_desc_text">#FF757575</color>
+
+    <color name="cardview_background">#FFFFFFFF</color>
+    <color name="card_border">#FFE0E0E0</color>
+    <color name="psiphon_divider">#FFE0E0E0</color>
+    <color name="donor_divider">#FFEEEEEE</color>
+    <color name="donor_stroke">#FFBDBDBD</color>
+    <color name="donor_grad_start">#FF12976F</color>
+    <color name="donor_label">#FF616161</color>
+    <color name="donor_link">#FF12976F</color>
+
+    <color name="snackbar_surface">#FF2B2B2B</color>
+    <color name="snackbar_border">#40FFFFFF</color>
+    <color name="snackbar_title_text">#FFFFFFFF</color>
+    <color name="snackbar_subtitle_text">#FFE0E0E0</color>
+    <color name="snackbar_success">#FF2E7D32</color>
+
+    <color name="ping_ok">#FF2E7D32</color>
+    <color name="ping_failed">#FFC62828</color>
+    <color name="log_warning">#FFF9A825</color>
+    <color name="color_field_error">#FFD32F2F</color>
+    <color name="progress_track">#FFBDBDBD</color>
+    <color name="fab_orange_dark">#FFE65100</color>
+    <color name="primary_button_text">#FFFFFFFF</color>
+    <color name="ads_link_text">#FF1565C0</color>
+    <color name="color_btn_light_blue2">#FF29B6F6</color>
+    <color name="donor_grad_end">#FF0B6E52</color>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--  Platform dimension referenced by res/color/color_highlight_material.xml, which the
+      published resource table does not carry. -->
+<resources>
+    <dimen name="highlight_alpha_material_colored">0.26</dimen>
+</resources>

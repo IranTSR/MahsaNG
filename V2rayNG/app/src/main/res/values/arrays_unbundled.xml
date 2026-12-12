@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--  Spinner lists referenced by res/layout but not shipped with the source.
+      The Psiphon screen matches adapter items by their literal value
+      (GFW_psiphonSettings_Activity.load_edt_text_from_storage), so the entries below
+      are the stored tokens, not display labels. -->
+<resources>
+    <string-array name="psiphon_country_list">
+        <item>Auto</item>
+        <item>AU</item>
+        <item>CA</item>
+        <item>CH</item>
+        <item>DE</item>
+        <item>DK</item>
+        <item>ES</item>
+        <item>FI</item>
+        <item>FR</item>
+        <item>GB</item>
+        <item>HU</item>
+        <item>IE</item>
+        <item>IN</item>
+        <item>IT</item>
+        <item>JP</item>
+        <item>KR</item>
+        <item>NL</item>
+        <item>NO</item>
+        <item>PL</item>
+        <item>PT</item>
+        <item>RU</item>
+        <item>SE</item>
+        <item>SG</item>
+        <item>TR</item>
+        <item>TW</item>
+        <item>US</item>
+    </string-array>
+    <string-array name="psiphon_protocol_list">
+        <item>auto</item>
+        <item>ssh</item>
+        <item>https</item>
+        <item>quic</item>
+    </string-array>
+    <string-array name="psiphon_aggressive_list">
+        <item>OFF</item>
+        <item>ON</item>
+    </string-array>
+    <string-array name="psiphon_cdn_type_list">
+        <item>auto</item>
+        <item>B</item>
+        <item>C</item>
+        <item>S</item>
+        <item>T</item>
+    </string-array>
+    <string-array name="dnstt_protocol">
+        <item>otls</item>
+        <item>ttp</item>
+        <item>ttp/2</item>
+    </string-array>
+    <string-array name="dnstt_permit">
+        <item>bittorrent</item>
+        <item>stun</item>
+        <item>utp</item>
+        <item>webrtc</item>
+        <item>skype</item>
+    </string-array>
+    <string-array name="masque_transport">
+        <item>h3</item>
+        <item>h2</item>
+    </string-array>
+    <string-array name="masque_domain_strategy">
+        <item>AsIs</item>
+        <item>IPOnDemand</item>
+        <item>OnDemand</item>
+        <item>Prefix</item>
+        <item>BestAvailable</item>
+        <item>IPOnly</item>
+    </string-array>
+    <string-array name="masque_gen_allow_insecure">
+        <item>false</item>
+        <item>true</item>
+    </string-array>
+    <string-array name="masterdns_encryption_method">
+        <item>none</item>
+        <item>tls</item>
+        <item>dtls</item>
+    </string-array>
+</resources>

@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  UI text for the MahsaNG screens whose string table was not published in this repository.
+  The layouts and activities reference these names, so they are defined here. English is the
+  default (values/), with Persian in values-fa/.
+-->
+<resources>
+    <string name="ok">OK</string>
+    <string name="help">Help</string>
+    <string name="refresh">Refresh</string>
+    <string name="title_about">About</string>
+    <string name="title_scanner">Scanner</string>
+    <string name="title_config_backup">Backup and restore</string>
+    <string name="title_cdn_ip_scanner">CDN IP scanner</string>
+    <string name="title_GFW_masque_generate">Generate MASQUE relay</string>
+    <string name="title_GFW_psiphon_setting">Psiphon settings</string>
+
+    <string name="about_description">MahsaNG is a V2Ray client for Android that ships the Mahsa Xray core: TLS and HTTPS fragmenting, fake SNI, DNS over HTTPS and rotating configurations.</string>
+    <string name="about_section_plugins">Core and plugins</string>
+    <string name="about_section_links">Links</string>
+    <string name="about_section_legal">Legal</string>
+    <string name="about_version">Version</string>
+    <string name="about_github">Source code</string>
+    <string name="about_github_subtitle">The client source on GitHub</string>
+    <string name="about_privacy">Privacy policy</string>
+    <string name="about_privacy_subtitle">What the app stores and sends</string>
+    <string name="about_terms">Terms of service</string>
+    <string name="about_terms_subtitle">Rules for using the free configurations</string>
+    <string name="about_footer">MahsaNG is community software, provided without warranty.</string>
+    <string name="mahsa_repo_title">Mahsa core repository</string>
+    <string name="mahsa_repo_url">github.com/GFW-knocker/Xray-core</string>
+    <string name="repository_source_label">Source</string>
+    <string name="manual_repo_title">Add a configuration repository</string>
+    <string name="manual_repo_hint">https:// example.com/config</string>
+    <string name="result_label">Result</string>
+    <string name="section_connection">Connection</string>
+    <string name="section_details">Details</string>
+    <string name="section_update">Update</string>
+    <string name="section_what_you_get">What you get</string>
+    <string name="status_up_to_date">You are on the latest version</string>
+    <string name="action_update">Update</string>
+    <string name="update_description">A newer build of MahsaNG is available. Download it to keep the anti-filter features up to date.</string>
+
+    <string name="ems_button_get_config">Get free configuration</string>
+    <string name="proxy_list_empty">No server yet. Add one or fetch a free configuration.</string>
+    <string name="check_proxy">Check proxy</string>
+    <string name="select_proxies_to_copy">Select the servers to copy</string>
+    <string name="clear_results">Clear results</string>
+    <string name="test_ping">Ping test</string>
+    <string name="real_delay_test">Real latency test</string>
+    <string name="sort_by_ping">Sort by latency</string>
+    <string name="tcp_check_hint">TCP reachability check on the selected port</string>
+
+    <string name="filter_dialog_title">Filter configurations</string>
+    <string name="filter_dialog_subtitle">Only show servers that match these conditions</string>
+    <string name="filter_dialog_hint">Country, ISP, keyword</string>
+    <string name="filter_dialog_subscription">Subscription</string>
+    <string name="filter_dialog_all_subscriptions">All subscriptions</string>
+    <string name="filter_dialog_optional">optional</string>
+    <string name="filter_dialog_count">%1$d of %2$d servers</string>
+
+    <string name="sub_edit_name">Display name</string>
+    <string name="sub_edit_url_optional">Subscription URL (optional)</string>
+    <string name="sub_edit_title_edit">Edit subscription</string>
+    <string name="sub_setting_auto_update">Update automatically</string>
+
+    <string name="dns_scan_start">Start DNS scan</string>
+    <string name="dns_scan_copy_results">Copy results</string>
+    <string name="dns_scan_top_results">Fastest answers</string>
+    <string name="dns_scan_stat_elapsed">Elapsed</string>
+    <string name="dns_scan_stat_speed">Queries per second</string>
+    <string name="dns_scan_stat_hit_rate">Hit rate</string>
+    <string name="dns_scan_stat_remaining">Remaining</string>
+    <string name="dns_scan_stat_empty">No answer collected yet</string>
+
+    <string name="updl_dialog_title">Upload and download test</string>
+    <string name="updl_download">Download</string>
+    <string name="updl_upload">Upload</string>
+    <string name="updl_size_kb">Payload size (KB)</string>
+    <string name="updl_error_direction">Select at least one direction to test</string>
+
+    <string name="frag_dialog_title">Fragmentation</string>
+    <string name="frag_section_warp">WARP</string>
+    <string name="frag_section_psiphon">Psiphon</string>
+    <string name="frag_section_tuning">Tuning</string>
+    <string name="frag_fragment">Fragment</string>
+    <string name="frag_length">Fragment length</string>
+    <string name="frag_interval">Fragment interval</string>
+    <string name="frag_packets">Packets to fragment</string>
+    <string name="frag_packets_hint">1 to 3</string>
+    <string name="frag_mux">Multiplexing</string>
+    <string name="frag_auto">Apply automatically</string>
+    <string name="frag_auto_caption">Let the app pick the fragment size for the current network</string>
+    <string name="frag_batch">Batch mode</string>
+    <string name="frag_fakehost">Fake host</string>
+    <string name="frag_unit_byte">bytes</string>
+    <string name="frag_unit_ms">ms</string>
+    <string name="frag_unit_tlshello">in ClientHello</string>
+    <string name="frag_warp_before">Fragment before WARP</string>
+    <string name="frag_warp_after">Fragment after WARP</string>
+    <string name="frag_warp_settings">WARP settings</string>
+    <string name="frag_warp_settings_caption">Endpoint, keys and noise for the WARP tunnel</string>
+    <string name="frag_psiphon_settings">Psiphon settings</string>
+    <string name="frag_psiphon_only">Psiphon only</string>
+    <string name="frag_psiphon_only_caption">Route everything through Psiphon and skip the V2Ray tunnel</string>
+    <string name="frag_psiphon_after">Fragment after Psiphon</string>
+    <string name="psiphon_tls_profile">TLS profile</string>
+    <string name="lan_info_long_press_hint">Long press a row to copy its address</string>
+
+    <string name="warp_description">Create or import a Cloudflare WARP (WireGuard) tunnel and use it as an outbound.</string>
+    <string name="warp_create_new">Create new keys</string>
+    <string name="warp_clear">Clear</string>
+    <string name="warp_info">Tunnel information</string>
+    <string name="warp_remark">Name</string>
+    <string name="warp_ip">WARP IP</string>
+    <string name="warp_port">Port</string>
+    <string name="warp_private_key">Private key</string>
+    <string name="warp_public_key">Public key</string>
+    <string name="warp_preshared_key">Pre-shared key</string>
+    <string name="warp_reserved">Reserved</string>
+    <string name="warp_local_address">Local address</string>
+    <string name="warp_mtu">MTU</string>
+    <string name="warp_keepalive">Keep-alive</string>
+    <string name="warp_wnoise">Noise</string>
+    <string name="warp_wnoisecount">Noise packets</string>
+    <string name="warp_wnoisedelay">Noise delay</string>
+    <string name="warp_wpayloadsize">Noise payload size</string>
+    <string name="warp_paste_wg_config">Paste a wg-quick configuration</string>
+    <string name="warp_save_internal">Save in the app</string>
+    <string name="warp_section_endpoint_keys">Endpoint and keys</string>
+    <string name="warp_section_tunnel_settings">Tunnel settings</string>
+    <string name="warp_hint_44_char">44 characters</string>
+    <string name="warp_hint_clean_ip">IP of a clean server</string>
+    <string name="warp_hint_clean_port">Port of a clean server</string>
+    <string name="warp_hint_keepalive">for example 30</string>
+    <string name="warp_hint_local_address">172.16.0.2/32</string>
+    <string name="warp_hint_mtu">1280</string>
+    <string name="warp_hint_optional">optional</string>
+    <string name="warp_hint_remark">My WARP</string>
+    <string name="warp_hint_reserved">three zero bytes is fine</string>
+    <string name="warp_hint_secret_key">paste the private key</string>
+    <string name="warp_hint_wnoise">udp | tpacket</string>
+    <string name="warp_hint_wnoisecount">number of noise packets</string>
+    <string name="warp_hint_wnoisedelay">delay in milliseconds</string>
+    <string name="warp_hint_wpayloadsize">payload size in bytes</string>
+    <string name="warp_gen_description">Generates a WireGuard key pair and registers it with Cloudflare to obtain a WARP endpoint.</string>
+    <string name="warp_gen_add_to_config">Add to servers</string>
+    <string name="warp_gen_check_endpoint">Check endpoint</string>
+    <string name="warp_gen_check_idle">Not checked yet</string>
+    <string name="warp_gen_export_to_clipboard">Copy to clipboard</string>
+    <string name="warp_gen_new_ip">Request a new IP</string>
+    <string name="warp_gen_new_key">New key pair</string>
+    <string name="warp_gen_paste">Paste</string>
+
+    <string name="masque_dns_label">Resolver</string>
+    <string name="masque_insecure_label">Allow unverified certificate</string>
+    <string name="masque_sni_label">SNI</string>
+    <string name="masque_transport_label">Transport</string>
+    <string name="masque_gen_description">Creates an MASQUE (HTTP/3 wireguard) relay and prints the link you can import.</string>
+    <string name="masque_gen_check_idle">Not verified yet</string>
+    <string name="masque_hint_dns">1.1.1.1</string>
+    <string name="masque_hint_ip">server address</string>
+    <string name="masque_hint_port">443</string>
+    <string name="masque_hint_private_key">private key</string>
+    <string name="masque_hint_sni">host.example.com</string>
+
+    <string name="server_lab_bandwidth_up">Upload bandwidth (Mbps)</string>
+    <string name="server_lab_bandwidth_down">Download bandwidth (Mbps)</string>
+    <string name="server_lab_finalmask_hysteria2">Obfs password</string>
+    <string name="server_lab_masque_dns">MASQUE resolver</string>
+    <string name="server_lab_masque_domain_strategy">MASQUE domain strategy</string>
+    <string name="server_lab_masque_finalmask">MASQUE obfs</string>
+    <string name="server_lab_masque_keepalive">MASQUE keep-alive</string>
+    <string name="server_lab_masque_pin">MASQUE certificate pin</string>
+    <string name="server_lab_masque_private_key">MASQUE private key</string>
+    <string name="server_lab_masque_transport">MASQUE transport</string>
+
+    <string name="youtube_config_title">YouTube configurations</string>
+    <string name="youtube_config_subtitle">Public servers shared for YouTube traffic</string>
+    <string name="youtube_config_get_all">Load all</string>
+    <string name="youtube_config_source">Source</string>
+    <string name="youtube_config_credit">Shared by the community, no warranty</string>
+    <string name="youtube_config_item_doh">DNS over HTTPS</string>
+    <string name="youtube_config_item_knocker">GFW-knocker list</string>
+    <string name="youtube_config_item_patterniha">patterniha list</string>
+    <string name="youtube_config_guide_body">These links are refreshed from the public lists. Import them, then test the latency before you rely on one.</string>
+</resources>

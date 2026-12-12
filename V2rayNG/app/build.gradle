@@ -90,6 +90,15 @@ android {
         viewBinding true
         buildConfig true
     }
+
+    packaging {
+        // Root mode executes hev-socks5-tunnel from nativeLibraryDir (libhevsockstun.so), which
+        // requires the installer to extract native libs as real files instead of loading them
+        // directly from the APK. Same reason the existing libtun2socks.so exec works.
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
     namespace 'com.v2ray.ang'
     testNamespace 'com.v2ray.angTest'
 }
