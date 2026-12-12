@@ -37,8 +37,11 @@ public final class Psi {
         // No core is running; nothing to stop.
     }
 
-    public static void reconnectTunnel() throws Exception {
-        throw notIncluded();
+    public static void reconnectTunnel() {
+        // Unchecked: the sole caller declares `throws Exception`, which inside
+        // PsiphonTunnel resolves to its nested PsiphonTunnel.Exception type,
+        // narrower than java.lang.Exception.
+        throw new IllegalStateException(notIncluded().getMessage());
     }
 
     public static void networkChanged() {
