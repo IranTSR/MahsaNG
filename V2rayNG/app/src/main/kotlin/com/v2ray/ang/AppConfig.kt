@@ -87,4 +87,29 @@ object AppConfig {
     const val MSG_MEASURE_CONFIG = 7
     const val MSG_MEASURE_CONFIG_SUCCESS = 71
     const val MSG_MEASURE_CONFIG_CANCEL = 72
+
+    // Reconstructed constants (referenced by UI/util code but missing upstream).
+    // WireGuard defaults match Utils.GFW_parse_wireguard_info fallbacks;
+    // local addresses follow v2rayNG upstream. All String: call sites feed
+    // them to getEditable()/parseInt()/get_value() defaults.
+    const val WIREGUARD_LOCAL_ADDRESS_V4 = "172.16.0.2/32"
+    const val WIREGUARD_LOCAL_ADDRESS_V6 = "fd01:5ca1:ab1e:80fa:6fab:423b:c2c4:0001/128"
+    const val WIREGUARD_LOCAL_MTU = "1280"
+    const val WIREGUARD_keep_alive = "5"
+    const val WIREGUARD_wnoise = "quic"
+    const val WIREGUARD_wnoisecount = "15"
+    const val WIREGUARD_wnoisedelay = "1"
+    const val WIREGUARD_wpayloadsize = "5-10"
+
+    const val PROTOCOL_HTTP = "http://"
+    const val PROTOCOL_HTTPS = "https://"
+
+    // Psiphon local proxy defaults (String: used as get_value() defaults).
+    const val PSIPHON_SOCKS = "1080"
+    const val PSIPHON_HTTP = "8080"
+
+    const val PREF_UI_MODE_NIGHT = "pref_ui_mode_night"
+
+    const val DelayTestUrl = "https://www.google.com/generate_204"
+    const val DelayTestUrl2 = "https://cp.cloudflare.com/generate_204"
 }

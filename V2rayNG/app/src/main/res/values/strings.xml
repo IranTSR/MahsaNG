@@ -425,6 +425,7 @@
     <string-array name="mode_entries">
         <item>VPN</item>
         <item>Proxy only</item>
+        <item>TPROXY (root)</item>
     </string-array>
 
     <string-array name="ui_mode_night">

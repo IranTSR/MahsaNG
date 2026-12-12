@@ -7,6 +7,10 @@ import com.tencent.mmkv.MMKV
 class AngApplication : MultiDexApplication() {
     companion object {
         const val PREF_LAST_VERSION = "pref_last_version"
+
+        // Reconstructed: plugin code accesses the app via this static holder.
+        lateinit var application: AngApplication
+            private set
     }
 
     var firstRun = false
@@ -14,6 +18,7 @@ class AngApplication : MultiDexApplication() {
 
     override fun onCreate() {
         super.onCreate()
+        application = this
 
 //        LeakCanary.install(this)
 

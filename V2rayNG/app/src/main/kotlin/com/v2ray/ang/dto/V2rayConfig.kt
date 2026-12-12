@@ -106,7 +106,38 @@ data class V2rayConfig(
             var reserved: List<Int>? = null,
             var mtu: Int? = null,
             var obfsPassword: String? = null,
+            /*Wireguard noise (MahsaNG)*/
+            var wnoise: String? = null,
+            var wnoisecount: String? = null,
+            var wnoisedelay: String? = null,
+            var wpayloadsize: String? = null,
+            /*Hysteria2*/
+            var portHopping: String? = null,
+            var portHoppingInterval: String? = null,
+            var pinSHA256: String? = null,
         ) {
+
+            // Reconstructed: ServerActivity saves fragment settings through
+            // settings.populateFragment(...). status mirrors the
+            // R.array.gfw_fragment entries so bindingServer can re-select it.
+            fun populateFragment(
+                packets: String? = null,
+                length: String? = null,
+                interval: String? = null,
+                fakehost_domain: String? = null
+            ) {
+                fragment = FragmentBean(
+                    packets = packets,
+                    length = length,
+                    interval = interval,
+                    status = when (packets) {
+                        "tlshello" -> "ON for TLS"
+                        "fakehost" -> "ON for non-TLS"
+                        else -> "ON for generic"
+                    },
+                    host1_domain = fakehost_domain
+                )
+            }
 
             data class VnextBean(
                 var address: String = "",
@@ -127,7 +158,9 @@ data class V2rayConfig(
             data class FragmentBean(
                 var packets: String? = null,
                 var length: String? = null,
-                var interval: String? = null
+                var interval: String? = null,
+                var status: String? = null,
+                var host1_domain: String? = null
             )
 
             data class NoiseBean(
@@ -159,7 +192,9 @@ data class V2rayConfig(
 
             data class WireGuardBean(
                 var publicKey: String = "",
-                var endpoint: String = ""
+                var endpoint: String = "",
+                var preSharedKey: String? = null,
+                var keepAlive: Int? = null
             )
         }
 
@@ -276,7 +311,11 @@ data class V2rayConfig(
                 val show: Boolean = false,
                 var publicKey: String? = null,
                 var shortId: String? = null,
-                var spiderX: String? = null
+                var spiderX: String? = null,
+                // ECH settings
+                var echConfigList: String? = null,
+                var echServerKeys: String? = null,
+                var echForceQuery: String? = null
             )
 
             data class QuicSettingBean(
@@ -401,7 +440,8 @@ data class V2rayConfig(
 
             fun populateTlsSettings(
                 streamSecurity: String, allowInsecure: Boolean, sni: String, fingerprint: String?, alpns: String?,
-                publicKey: String?, shortId: String?, spiderX: String?
+                publicKey: String?, shortId: String?, spiderX: String?,
+                echConfigList: String? = null, echServerKeys: String? = null, echForceQuery: String? = null
             ) {
                 security = streamSecurity
                 val tlsSetting = TlsSettingsBean(
@@ -411,7 +451,11 @@ data class V2rayConfig(
                     alpn = if (alpns.isNullOrEmpty()) null else alpns.split(",").map { it.trim() }.filter { it.isNotEmpty() },
                     publicKey = publicKey,
                     shortId = shortId,
-                    spiderX = spiderX
+                    spiderX = spiderX,
+                    // Empty ECH fields must stay absent from the core JSON.
+                    echConfigList = echConfigList?.ifEmpty { null },
+                    echServerKeys = echServerKeys?.ifEmpty { null },
+                    echForceQuery = echForceQuery?.ifEmpty { null }
                 )
                 if (security == TLS) {
                     tlsSettings = tlsSetting
@@ -428,11 +472,26 @@ data class V2rayConfig(
             var concurrency: Int = 8,
             var xudpConcurrency: Int = 8,
             var xudpProxyUDP443: String = "",
+            var status: String? = null,
         )
+
+        // Reconstructed: ServerActivity saves mux through
+        // outboundBean.populateMux(stat, concr); stat mirrors R.array.gfw_mux
+        // ("", "OFF", "ON") so bindingServer can re-select it.
+        fun populateMux(stat: String, concr: Int? = null) {
+            mux = MuxBean(
+                enabled = stat == "ON",
+                concurrency = concr ?: mux?.concurrency ?: 8,
+                xudpConcurrency = mux?.xudpConcurrency ?: 8,
+                xudpProxyUDP443 = mux?.xudpProxyUDP443 ?: "",
+                status = stat
+            )
+        }
 
         fun getServerAddress(): String? {
             if (protocol.equals(EConfigType.VMESS.name, true)
                 || protocol.equals(EConfigType.VLESS.name, true)
+                || protocol.equals(EConfigType.MVLESS.name, true)
             ) {
                 return settings?.vnext?.get(0)?.address
             } else if (protocol.equals(EConfigType.SHADOWSOCKS.name, true)
@@ -451,6 +510,7 @@ data class V2rayConfig(
         fun getServerPort(): Int? {
             if (protocol.equals(EConfigType.VMESS.name, true)
                 || protocol.equals(EConfigType.VLESS.name, true)
+                || protocol.equals(EConfigType.MVLESS.name, true)
             ) {
                 return settings?.vnext?.get(0)?.port
             } else if (protocol.equals(EConfigType.SHADOWSOCKS.name, true)
@@ -475,6 +535,7 @@ data class V2rayConfig(
         fun getPassword(): String? {
             if (protocol.equals(EConfigType.VMESS.name, true)
                 || protocol.equals(EConfigType.VLESS.name, true)
+                || protocol.equals(EConfigType.MVLESS.name, true)
             ) {
                 return settings?.vnext?.get(0)?.users?.get(0)?.id
             } else if (protocol.equals(EConfigType.SHADOWSOCKS.name, true)

@@ -7,7 +7,10 @@ import com.v2ray.ang.R
 import com.v2ray.ang.util.MessageUtil
 
 
-class backServ(ctx1 : Context , svc1 : Service , target_ip : String , target_port : Int , nfrag : Int , sleepfrag : Double , is_youtube : Boolean ){
+// Reconstructed: V2RayServiceManager constructs backServ() with no args.
+// With no context/target the fragmentors are not created (all null) and
+// start/stop below are no-ops; the full constructor keeps original behaviour.
+class backServ(ctx1 : Context? = null , svc1 : Service? = null , target_ip : String = "" , target_port : Int = -1 , nfrag : Int = 0 , sleepfrag : Double = 0.0 , is_youtube : Boolean = false ){
     private var DoH_service: DoH_over_Fragment? = null
     private var HTTPS_serv: HTTPS_Fragmentor? = null
     private var TLS_serv: TLS_Fragmentor? = null
@@ -16,8 +19,9 @@ class backServ(ctx1 : Context , svc1 : Service , target_ip : String , target_por
 
     // constructor
     init {
-
-        var mystrg = my_preference_storage(ctx);
+      val ctxLocal = ctx
+      if (ctxLocal != null) {
+        var mystrg = my_preference_storage(ctxLocal);
         var isp = mystrg.get_value("isp","mci")
 
 
@@ -33,9 +37,9 @@ class backServ(ctx1 : Context , svc1 : Service , target_ip : String , target_por
         if( is_youtube ) {
             val url_remote_config = mystrg.get_value(
                 "url_remote_config",
-                ctx.getResources().getString(R.string.remote_config_url)
+                ctxLocal.getResources().getString(R.string.remote_config_url)
             )
-            var cpr = config_pkg_reader(url_remote_config, "mahsa_config.json", ctx)
+            var cpr = config_pkg_reader(url_remote_config, "mahsa_config.json", ctxLocal)
             cpr.fetch_json_config(true)  // fetch mahsa config from shared preference or local asset
 
 
@@ -78,25 +82,25 @@ class backServ(ctx1 : Context , svc1 : Service , target_ip : String , target_por
 //        DoH_service!!.query("google.com")
 //        DoH_service!!.query("fb.com")
 //        DoH_service!!.query("google.com")
-
+      }
     }
 
 
     fun start_HTTPS_service() {
-        HTTPS_serv!!.start()
+        HTTPS_serv?.start()
     }
 
     fun stop_HTTPS_service() {
-        HTTPS_serv!!.safely_stop_server()
-        DoH_service!!.safely_stop_DoH()
+        HTTPS_serv?.safely_stop_server()
+        DoH_service?.safely_stop_DoH()
     }
 
     fun start_TLS_service() {
-        TLS_serv!!.start()
+        TLS_serv?.start()
     }
 
     fun stop_TLS_service() {
-        TLS_serv!!.safely_stop_server()
+        TLS_serv?.safely_stop_server()
     }
 
 }

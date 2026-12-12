@@ -155,14 +155,25 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
 
         val ivBinding = DialogConfigFilterBinding.inflate(LayoutInflater.from(context))
-        ivBinding.spSubscriptionId.adapter = ArrayAdapter<String>( context, android.R.layout.simple_spinner_dropdown_item, listRemarks)
-        ivBinding.spSubscriptionId.setSelection(checkedItem)
+        // The redesigned dialog_config_filter layout has no spSubscriptionId
+        // spinner; subscription choice is the boxGroup row + tvGroupName.
+        var selectedPosition = checkedItem.coerceIn(0, listRemarks.count() - 1)
+        ivBinding.tvGroupName.text = listRemarks[selectedPosition]
+        ivBinding.boxGroup.setOnClickListener {
+            AlertDialog.Builder(context)
+                .setSingleChoiceItems(listRemarks.toTypedArray(), selectedPosition) { dialog, which ->
+                    selectedPosition = which
+                    ivBinding.tvGroupName.text = listRemarks[which]
+                    dialog.dismiss()
+                }
+                .show()
+        }
         ivBinding.etKeyword.text = Utils.getEditable(keywordFilter)
         val builder = AlertDialog.Builder(context).setView(ivBinding.root)
         builder.setTitle(R.string.title_filter_config)
         builder.setPositiveButton(R.string.tasker_setting_confirm) { dialogInterface: DialogInterface?, _: Int ->
             try {
-                val position = ivBinding.spSubscriptionId.selectedItemPosition
+                val position = selectedPosition
                 subscriptionId = if (listRemarks.count() - 1 == position) {
                     ""
                 } else {

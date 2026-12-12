@@ -74,8 +74,23 @@ object V2rayConfigUtil {
 
         dns(v2rayConfig)
 
-        if (settingsStorage?.decodeBool(AppConfig.PREF_LOCAL_DNS_ENABLED) == true) {
+        val tproxyMode = settingsStorage?.decodeString(AppConfig.PREF_MODE) == "TPROXY"
+        if (tproxyMode || settingsStorage?.decodeBool(AppConfig.PREF_LOCAL_DNS_ENABLED) == true) {
             customLocalDns(v2rayConfig)
+        }
+        if (tproxyMode) {
+            // Captured DNS (udp/53) arrives on tproxy-in; send it to the core DNS
+            // outbound instead of the raw resolver address the client dialed.
+            if (v2rayConfig.outbounds.any { it.tag == "dns-out" }) {
+                val dnsRule = V2rayConfig.RoutingBean.RulesBean(
+                    type = "field",
+                    outboundTag = "dns-out",
+                    port = "53",
+                    network = "udp",
+                    inboundTag = arrayListOf("tproxy-in")
+                )
+                v2rayConfig.routing.rules.add(0, dnsRule)
+            }
         }
         if (settingsStorage?.decodeBool(AppConfig.PREF_SPEED_ENABLED) != true) {
             v2rayConfig.stats = null
@@ -114,6 +129,30 @@ object V2rayConfigUtil {
             }
 
             v2rayConfig.inbounds[1].port = httpPort
+
+            // TPROXY (root) mode: dedicated loopback SOCKS inbound the root helper
+            // relays captured flows into (RootTproxy.SOCKS_PORT), sniffing on so
+            // domain routing still sees hostnames.
+            if (settingsStorage?.decodeString(AppConfig.PREF_MODE) == "TPROXY" &&
+                v2rayConfig.inbounds.none { it.tag == "tproxy-in" }
+            ) {
+                v2rayConfig.inbounds.add(
+                    V2rayConfig.InboundBean(
+                        tag = "tproxy-in",
+                        port = 1537,
+                        protocol = "socks",
+                        listen = "127.0.0.1",
+                        settings = V2rayConfig.InboundBean.InSettingsBean(
+                            auth = "noauth",
+                            udp = true
+                        ),
+                        sniffing = V2rayConfig.InboundBean.SniffingBean(
+                            enabled = true,
+                            destOverride = arrayListOf("http", "tls", "quic")
+                        )
+                    )
+                )
+            }
 
 //            if (httpPort > 0) {
 //                val httpCopy = v2rayConfig.inbounds[0].copy()

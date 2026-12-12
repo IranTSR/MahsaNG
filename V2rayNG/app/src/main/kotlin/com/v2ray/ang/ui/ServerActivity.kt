@@ -617,7 +617,7 @@ class ServerActivity : BaseActivity() {
             }
         }
 
-        port = Utils.validate_port(port)
+        port = validate_port(port)
 
 
         if (config.configType != EConfigType.SOCKS && config.configType != EConfigType.HTTP && TextUtils.isEmpty(et_id.text.toString())) {
@@ -687,11 +687,11 @@ class ServerActivity : BaseActivity() {
                 if(I7.isNullOrEmpty()){
                     I7 = "10-20"
                 }
-                if(!Utils.fragment_param_check(L7)){
+                if(!fragment_param_check(L7)){
                     toast("invalid fragment length")
                     return false
                 }
-                if(!Utils.fragment_param_check(I7)){
+                if(!fragment_param_check(I7)){
                     toast("invalid fragment interval")
                     return false
                 }
@@ -712,15 +712,15 @@ class ServerActivity : BaseActivity() {
                 if(I8.isNullOrEmpty()){
                     I8 = "5-10"
                 }
-                if(!Utils.fragment_param_check(P8)){
+                if(!fragment_param_check(P8)){
                     toast("invalid generic packet")
                     return false
                 }
-                if(!Utils.fragment_param_check(L8)){
+                if(!fragment_param_check(L8)){
                     toast("invalid fragment length")
                     return false
                 }
-                if(!Utils.fragment_param_check(I8)){
+                if(!fragment_param_check(I8)){
                     toast("invalid fragment interval")
                     return false
                 }
@@ -766,7 +766,7 @@ class ServerActivity : BaseActivity() {
         config: ServerConfig
     ) {
         vnext.address = et_address.text.toString().trim()
-        vnext.port = Utils.validate_port(port)
+        vnext.port = validate_port(port)
         vnext.users[0].id = et_id.text.toString().trim()
         if (config.configType == EConfigType.VMESS) {
             vnext.users[0].alterId = Utils.parseInt(et_alterId?.text.toString())
@@ -783,7 +783,7 @@ class ServerActivity : BaseActivity() {
         config: ServerConfig
     ) {
         server.address = et_address.text.toString().trim()
-        server.port = Utils.validate_port(port)
+        server.port = validate_port(port)
         if (config.configType == EConfigType.SHADOWSOCKS) {
             server.password = et_id.text.toString().trim()
             server.method = shadowsocksSecuritys[sp_security?.selectedItemPosition ?: 0]
@@ -807,7 +807,7 @@ class ServerActivity : BaseActivity() {
         wireguard.peers?.get(0)?.publicKey = et_public_key?.text.toString().trim()
         wireguard.peers?.get(0)?.preSharedKey = et_preshared_key?.text.toString().trim()
         wireguard.peers?.get(0)?.endpoint =
-            getIpv6Address(et_address.text.toString().trim()) + ":" + Utils.validate_port(port)
+            getIpv6Address(et_address.text.toString().trim()) + ":" + validate_port(port)
         val reserved1 = Utils.parseInt(et_reserved1?.text.toString())
         val reserved2 = Utils.parseInt(et_reserved2?.text.toString())
         val reserved3 = Utils.parseInt(et_reserved3?.text.toString())
@@ -885,6 +885,23 @@ class ServerActivity : BaseActivity() {
 
     }
 
+
+    // Reconstructed locally (closed-source Utils helpers are missing upstream).
+    // Callers already reject out-of-range ports except for HYSTERIA2, so an
+    // invalid port here falls back to the default port instead of being saved.
+    private fun validate_port(port: Int): Int {
+        return if (port in 1..65535) port else DEFAULT_PORT
+    }
+
+    // Fragment packets/length/interval are entered as a single non-negative
+    // number ("5") or an inclusive range ("10-20", low <= high).
+    private fun fragment_param_check(value: String?): Boolean {
+        val parts = value?.trim()?.split("-") ?: return false
+        if (parts.size !in 1..2) return false
+        val numbers = parts.map { it.trim().toIntOrNull() ?: return false }
+        if (numbers.any { it < 0 }) return false
+        return numbers.size == 1 || numbers[0] <= numbers[1]
+    }
 
     private fun transportTypes(network: String?): Array<out String> {
         return when (network) {

@@ -232,6 +232,7 @@
     <string-array name="mode_entries">
         <item>VPN</item>
         <item>僅 Proxy</item>
+        <item>TPROXY (root)</item>
     </string-array>
 
 </resources>

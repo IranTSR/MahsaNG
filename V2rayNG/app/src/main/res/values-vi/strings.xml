@@ -232,6 +232,7 @@
     <string-array name="mode_entries">
         <item>Chế độ VPN</item>
         <item>Chế độ Proxy</item>
+        <item>TPROXY (root)</item>
     </string-array>
 
 </resources>

@@ -363,6 +363,7 @@
     <string-array name="mode_entries">
         <item>VPN</item>
         <item>Proxy only</item>
+        <item>TPROXY (root)</item>
     </string-array>
     <!-- Settings Activity Title -->
     <string name="title_activity_gfw_setting">GFW_setting_Activity</string>

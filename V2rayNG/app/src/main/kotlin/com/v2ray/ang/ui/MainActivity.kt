@@ -621,26 +621,13 @@ class MainActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedList
     }
 
 
+    // activity_main.xml has no fabProgressCircle view (only @+id/fab), so
+    // these are no-ops; the FAB itself is left untouched. Kept because
+    // MainRecyclerAdapter and the start/stop paths call them.
     fun showCircle() {
-        binding.fabProgressCircle.show()
     }
 
     fun hideCircle() {
-        try {
-            Observable.timer(300, TimeUnit.MILLISECONDS)
-                    .observeOn(AndroidSchedulers.mainThread())
-                    .subscribe {
-                        try {
-                            if (binding.fabProgressCircle.isShown) {
-                                binding.fabProgressCircle.hide()
-                            }
-                        } catch (e: Exception) {
-                            Log.w(ANG_PACKAGE, e)
-                        }
-                    }
-        } catch (e: Exception) {
-            Log.d(ANG_PACKAGE, e.toString())
-        }
     }
 
     @Deprecated("Deprecated in Java")
