@@ -62,7 +62,7 @@ class config_pkg_reader(
         // Stub: no remote config is fetched.
     }
 
-    fun get_offline_DNS(@Suppress("unused") isp: String): String = ""
+    fun get_offline_DNS(@Suppress("unused") isp: String): MutableMap<String, Any> = mutableMapOf()
 
     fun get_doh_url(@Suppress("unused") isp: String): String = ""
 
